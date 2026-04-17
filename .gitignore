@@ -1,0 +1,68 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+
+# Virtual environments
+.venv
+venv/
+ENV/
+env/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Pytest
+.pytest_cache/
+.coverage
+htmlcov/
+
+# TensorFlow & ML
+*.pb
+*.ckpt
+*.index
+checkpoint
+
+# Data
+data/
+*.csv
+!baseline_metrics.csv
+!pcgrad_metrics.csv
+!gradient_conflict.csv
+
+# Large files (except documentation)
+*.npz
+!representations_baseline.npz
+!representations_pcgrad.npz
+
+# Environment
+.env
+!.env.example
+
+# Docker
+docker-compose.override.yml
