@@ -19,6 +19,8 @@ RUN pip install --no-cache-dir \
 
 COPY . .
 
+RUN mkdir -p /app/results
+
 EXPOSE 8501
 
-CMD ["sh", "-c", "streamlit run app.py --server.port=${STREAMLIT_PORT:-8501} --server.address=0.0.0.0"]
+CMD ["sh", "-c", "python generate_model_summary.py && python train_baseline.py && python train_pcgrad.py && python analyze_results.py && streamlit run app.py --server.port=8501 --server.address=0.0.0.0"]

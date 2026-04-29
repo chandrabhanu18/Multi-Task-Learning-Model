@@ -4,8 +4,6 @@ services:
       context: .
       dockerfile: Dockerfile
     container_name: mtl-pcgrad-streamlit
-    env_file:
-      - .env
     environment:
       - STREAMLIT_PORT=${STREAMLIT_PORT:-8501}
       - RESULTS_DIR=${RESULTS_DIR:-results}
@@ -18,7 +16,7 @@ services:
       - VAL_SAMPLES=${VAL_SAMPLES:-1500}
       - TEST_SAMPLES=${TEST_SAMPLES:-1500}
     ports:
-      - "${STREAMLIT_PORT:-8501}:8501"
+      - "8501:8501"
     volumes:
-      - ./:/app
-    command: sh -c "streamlit run app.py --server.port=8501 --server.address=0.0.0.0"
+      - ./results:/app/results
+    working_dir: /app
