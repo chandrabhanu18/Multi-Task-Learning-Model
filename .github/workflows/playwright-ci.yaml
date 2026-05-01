@@ -1,0 +1,52 @@
+name: Playwright E2E
+
+env:
+  RUN_DOCKER: false
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+
+jobs:
+  e2e:
+    if: env.RUN_DOCKER == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '18'
+
+      - name: Install dependencies
+        working-directory: ./e2e
+        run: |
+          npm ci
+          npx playwright install --with-deps
+
+      - name: Build and start services
+        run: |
+          docker compose up --build -d
+
+      - name: Wait for Streamlit
+        run: |
+          for i in {1..60}; do
+            status=$(curl -s -o /dev/null -w "%{http_code}" http://localhost:8501 || echo "000")
+            echo "status=$status"
+            if [ "$status" = "200" ]; then
+              exit 0
+            fi
+            sleep 2
+          done
+          echo "Streamlit did not become ready"
+          exit 1
+
+      - name: Run Playwright tests
+        working-directory: ./e2e
+        run: npx playwright test --forbid-only
+
+      - name: Teardown
+        if: always()
+        run: docker compose down

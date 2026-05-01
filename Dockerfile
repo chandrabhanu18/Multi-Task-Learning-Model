@@ -8,6 +8,7 @@ WORKDIR /app
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
     build-essential \
+    libgomp1 \
     && rm -rf /var/lib/apt/lists/*
 
 COPY requirements.txt .
@@ -21,6 +22,12 @@ COPY . .
 
 RUN mkdir -p /app/results
 
+# Create a non-root user for running the app
+RUN groupadd -r app && useradd -r -g app -d /app -s /sbin/nologin app || true
+RUN chown -R app:app /app
+
 EXPOSE 8501
 
-CMD ["sh", "-c", "python generate_model_summary.py && python train_baseline.py && python train_pcgrad.py && python analyze_results.py && streamlit run app.py --server.port=8501 --server.address=0.0.0.0"]
+USER app
+
+CMD ["sh", "-c", "streamlit run app.py --server.port=8501 --server.address=0.0.0.0"]

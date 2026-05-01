@@ -161,12 +161,30 @@ Dashboard runs on `http://localhost:8501`
 
 ### Docker Deployment
 
-Single command to build and run everything:
+Two services are provided in `docker-compose.yml`:
+
+- `streamlit-app`: starts the Streamlit dashboard immediately (port 8501).
+- `trainer`: runs the model summary generation and both training scripts, writing outputs to `results/`.
+
+Build and run both services:
 ```bash
 docker compose up --build
 ```
 
+By default the `trainer` service will run training scripts which can be time- and resource-consuming. For CI or quick dashboard checks you can skip running the trainer by setting the env var `SKIP_TRAINER=1` (see `.env.example`). Example (Linux/macOS):
+
+```bash
+SKIP_TRAINER=1 docker compose up --build
+```
+
+If you want only the dashboard (without triggering training), run:
+```bash
+docker compose up --build streamlit-app
+```
+
 The Streamlit app will be accessible at `http://localhost:8501`.
+
+CI note: The Playwright E2E job is optional and guarded by the `RUN_DOCKER` environment variable in the workflow. If your GitHub runner does not support Docker-in-Docker, set `RUN_DOCKER=false` (default) or run Playwright tests on a self-hosted runner that supports Docker.
 
 ## 📊 Dashboard Features
 
